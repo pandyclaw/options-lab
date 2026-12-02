@@ -3,6 +3,7 @@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Calculator from "@/components/calculator";
 import GreeksHeatmap from "@/components/greeks-heatmap";
+import RiskProfile from "@/components/risk-profile";
 import StrategyBuilder from "@/components/strategy-builder";
 
 export default function Home() {
@@ -15,7 +16,7 @@ export default function Home() {
             Options Lab
           </h1>
           <p className="text-xs text-zinc-500">
-            Black-Scholes pricing &middot; Greeks &middot; Strategy payoffs
+            Black-Scholes pricing &middot; Greeks &middot; Strategies &middot; Risk Profile
           </p>
         </div>
         <a
@@ -40,6 +41,9 @@ export default function Home() {
           <TabsTrigger value="strategies" className="data-[state=active]:bg-zinc-800 text-xs">
             Strategy Builder
           </TabsTrigger>
+          <TabsTrigger value="risk" className="data-[state=active]:bg-zinc-800 text-xs">
+            Risk Profile
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="pricing">
@@ -52,6 +56,10 @@ export default function Home() {
 
         <TabsContent value="strategies">
           <StrategyBuilder />
+        </TabsContent>
+
+        <TabsContent value="risk">
+          <RiskProfile />
         </TabsContent>
       </Tabs>
 

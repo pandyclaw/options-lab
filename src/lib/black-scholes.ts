@@ -148,6 +148,101 @@ export function payoffAtExpiry(
   return total;
 }
 
+/**
+ * Value a position at any point before expiration using BS pricing.
+ * This is what powers the Risk Profile — P&L at different dates.
+ */
+export function positionValueAtTime(
+  legs: OptionLeg[],
+  spotPrice: number,
+  timeRemaining: number, // years remaining to expiry
+  r: number,
+  sigma: number
+): number {
+  let total = 0;
+  for (const leg of legs) {
+    if (timeRemaining <= 0) {
+      // At expiry — intrinsic value only
+      const intrinsic =
+        leg.type === "call"
+          ? Math.max(spotPrice - leg.strike, 0)
+          : Math.max(leg.strike - spotPrice, 0);
+      total += leg.quantity * (intrinsic - leg.premium);
+    } else {
+      // Before expiry — BS theoretical value
+      const inputs: OptionInputs = {
+        S: spotPrice,
+        K: leg.strike,
+        T: timeRemaining,
+        r,
+        sigma,
+      };
+      const result = price(inputs);
+      const optionValue =
+        leg.type === "call" ? result.callPrice : result.putPrice;
+      total += leg.quantity * (optionValue - leg.premium);
+    }
+  }
+  return total;
+}
+
+/**
+ * Probability of profit at expiration using BS model.
+ * Returns probability that the position has positive P&L at expiry.
+ */
+export function probabilityOfProfit(
+  legs: OptionLeg[],
+  inputs: OptionInputs,
+  steps: number = 500
+): number {
+  // Simulate a range of terminal prices using lognormal distribution
+  // and count what fraction result in positive P&L
+  const range = inputs.S * 0.6;
+  const minSpot = Math.max(inputs.S - range, 0.01);
+  const maxSpot = inputs.S + range;
+  const step = (maxSpot - minSpot) / steps;
+
+  let profitableWeight = 0;
+  let totalWeight = 0;
+
+  for (let s = minSpot; s <= maxSpot; s += step) {
+    const pnl = payoffAtExpiry(legs, s);
+    // Lognormal probability density at this price
+    const logReturn = Math.log(s / inputs.S);
+    const drift = (inputs.r - 0.5 * inputs.sigma ** 2) * inputs.T;
+    const vol = inputs.sigma * Math.sqrt(inputs.T);
+    const z = (logReturn - drift) / vol;
+    const density = Math.exp(-0.5 * z * z) / (s * vol * Math.sqrt(2 * Math.PI));
+
+    totalWeight += density;
+    if (pnl > 0) profitableWeight += density;
+  }
+
+  return totalWeight > 0 ? profitableWeight / totalWeight : 0;
+}
+
+/**
+ * Aggregate Greeks for a multi-leg position.
+ */
+export function positionGreeks(
+  legs: OptionLeg[],
+  inputs: OptionInputs
+): Greeks {
+  const result: Greeks = { delta: 0, gamma: 0, theta: 0, vega: 0, rho: 0 };
+
+  for (const leg of legs) {
+    const legInputs: OptionInputs = { ...inputs, K: leg.strike };
+    const g = greeks(legInputs, leg.type);
+    result.delta += leg.quantity * g.delta;
+    result.gamma += leg.quantity * g.gamma;
+    result.theta += leg.quantity * g.theta;
+    result.vega += leg.quantity * g.vega;
+    result.rho += leg.quantity * g.rho;
+  }
+
+  return result;
+}
+
 /** Pre-built strategy templates */
 export type StrategyName =
   | "long-call"

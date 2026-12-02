@@ -207,10 +207,12 @@ export default function StrategyBuilder() {
             <XAxis
               dataKey="spot"
               stroke="#333"
-              fontSize={10}
+              fontSize={9}
               fontFamily="var(--font-jetbrains)"
-              tickFormatter={(v) => `${v}`}
+              tickFormatter={(v) => `$${Math.round(v)}`}
               tick={{ fill: "#555" }}
+              interval="preserveStartEnd"
+              tickCount={8}
             />
             <YAxis
               stroke="#333"
