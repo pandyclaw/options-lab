@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/pandyclaw/options-lab/actions/workflows/ci.yml/badge.svg)
 
+**[Live Demo →](https://options-lab-phi.vercel.app)**
+
 Interactive options pricing dashboard built on the Black-Scholes-Merton model. Three tools in one:
 
 **Pricing** — Black-Scholes call/put prices with full Greeks table (delta, gamma, theta, vega, rho) for both calls and puts. Monospace numerics, color-coded signs, live computation.
