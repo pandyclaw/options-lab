@@ -5,6 +5,7 @@ import Calculator from "@/components/calculator";
 import GreeksHeatmap from "@/components/greeks-heatmap";
 import RiskProfile from "@/components/risk-profile";
 import StrategyBuilder from "@/components/strategy-builder";
+import ThetaDecay from "@/components/theta-decay";
 
 export default function Home() {
   return (
@@ -44,6 +45,9 @@ export default function Home() {
           <TabsTrigger value="risk" className="data-[state=active]:bg-zinc-800 text-xs">
             Risk Profile
           </TabsTrigger>
+          <TabsTrigger value="theta" className="data-[state=active]:bg-zinc-800 text-xs">
+            Theta Decay
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="pricing">
@@ -60,6 +64,10 @@ export default function Home() {
 
         <TabsContent value="risk">
           <RiskProfile />
+        </TabsContent>
+
+        <TabsContent value="theta">
+          <ThetaDecay />
         </TabsContent>
       </Tabs>
 
